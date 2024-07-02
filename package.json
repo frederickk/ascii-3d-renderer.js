@@ -1,5 +1,5 @@
 {
-  "name": "ascii-3d-renderer.js",
+  "name": "ascii-3d-renderer",
   "version": "1.0.0",
   "license": "MIT",
   "author": {
@@ -14,19 +14,20 @@
   "files": [
     "dist"
   ],
-  "main": "./dist/index.umd.cjs",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "typings": "./dist/index.d.ts",
   "exports": {
     ".": {
       "import": "./dist/index.js",
-      "require": "./dist/index.umd.cjs"
+      "require": "./dist/index.cjs"
     }
   },
   "scripts": {
+    "clean": "rm -rf dist",
     "build": "vite build",
+    "build:storybook": "storybook build",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
     "chromatic": "npx chromatic --project-token=chpt_0350050c121f9b4"
   },
   "devDependencies": {
@@ -37,6 +38,7 @@
     "@storybook/html": "^7.6.17",
     "@storybook/html-vite": "^7.6.17",
     "@storybook/test": "^7.6.17",
+    "@types/node": "^20.10.3",
     "chromatic": "^11.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
