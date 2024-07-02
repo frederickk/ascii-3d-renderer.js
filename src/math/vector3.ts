@@ -13,6 +13,12 @@ export class Vector3 {
     return new Vector3(0, 0, 0);
   }
 
+  set(x: number, y: number, z: number) {
+    this.x = x;
+    this.y = y;
+    this.z = z;
+  }
+
   add(v: Vector3) {
     return new Vector3(this.x + v.x, this.y + v.y, this.z + v.z);
   }

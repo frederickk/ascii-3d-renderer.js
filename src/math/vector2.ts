@@ -7,6 +7,11 @@ export class Vector2 {
     this.y = y;
   }
 
+  set(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+  }
+
   add(v: Vector2) {
     return new Vector2(this.x + v.x, this.y + v.y);
   }
