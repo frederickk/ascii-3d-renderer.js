@@ -2,32 +2,38 @@ import { Camera } from './camera';
 import { Vector2, Vector3, Vector4 } from './math';
 import { Object } from './object';
 import { Projection } from './projection';
+// import escape from 'lodash/escape';
+// import unescape from 'lodash/unescape';
 
 export class ASCII3DRenderer {
-  el: HTMLElement;
+  domElement: HTMLElement;
   width: number;
   height: number;
-  frameBuffer: string[][];
+  frameBuffer: any[][];
   depthBuffer: number[][];
 
   objects: Object[] = [];
   camera: Camera = new Camera();
   projection: Projection;
 
+  animationId: number = 0;
   isStop: boolean = false;
+  isMonochrome: boolean = true;
 
-  // private Shade = '.;ox%@';
-  private Shade = '·┼╬░▒▓█';
+  shades: string;
 
   constructor(_el: HTMLElement, width: number, height: number) {
-    this.el = _el;
+    this.domElement = _el;
     this.width = width;
     this.height = height;
     this.frameBuffer = new Array(height + 1).fill(null).map(() => new Array(width + 1).fill(' '));
     this.depthBuffer = new Array(height + 1).fill(null).map(() => new Array(width + 1).fill(255));
     this.projection = new Projection(70, width / 2 / height, 0.1, 100);
+    // this.shades = '.;ox%@';
+    // this.shades = '·┼╬░▒▓█';
+    this.shades = '·░▒▓▇█';
 
-    this.camera.eye = new Vector3(0, 0, -2);
+    this.camera.position = new Vector3(0, 0, -2);
   }
 
   placeObject(object: Object) {
@@ -38,8 +44,13 @@ export class ASCII3DRenderer {
     this.objects = [];
   }
 
+  start() {
+    this.isStop = false;
+  }
+
   stop() {
     this.isStop = true;
+    cancelAnimationFrame(this.animationId);
   }
 
   run() {
@@ -59,13 +70,13 @@ export class ASCII3DRenderer {
         this.update();
       }
 
-      if (!this.isStop) requestAnimationFrame(renderFrame);
+      if (!this.isStop) this.animationId = requestAnimationFrame(renderFrame);
     };
 
-    requestAnimationFrame(renderFrame);
+    this.animationId = requestAnimationFrame(renderFrame);
   }
 
-  private render() {
+  render() {
     this.clearFrameBuffer();
     this.process();
     this.drawFrameBuffer();
@@ -135,8 +146,9 @@ export class ASCII3DRenderer {
         if (this.isPointInTriangle(p, p1, p2, p3)) {
           // 더 낮은 깊이라면 덮어쓴다
           if ((v1.w + v2.w + v3.w) / 3.0 <= this.depthBuffer[y][x]) {
-            const shade = this.Shade[Math.round(brightness * (this.Shade.length - 1))];
-            this.frameBuffer[y][x] = shade;
+            const index = Math.round(brightness * (this.shades.length - 1));
+            const shade = this.shades[index];
+            this.frameBuffer[y][x] = { index, shade };
             this.depthBuffer[y][x] = (v1.w + v2.w + v3.w) / 3.0;
           }
         }
@@ -188,24 +200,39 @@ export class ASCII3DRenderer {
     return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
   }
 
-  private drawLine(p1: Vector2, p2: Vector2) {
-    const result = p2.subtract(p1);
-    const len = result.length();
-    const normalized = result.normalize();
+  // Note: Unused
+  // private drawLine(p1: Vector2, p2: Vector2) {
+  //   const result = p2.subtract(p1);
+  //   const len = result.length();
+  //   const normalized = result.normalize();
 
-    for (let i = 0; i < len; i++) {
-      const current = normalized.multiply(i);
-      const pixel = p1.add(current);
+  //   for (let i = 0; i < len; i++) {
+  //     const current = normalized.multiply(i);
+  //     const pixel = p1.add(current);
 
-      if (pixel.x >= 0 && pixel.x < this.width && pixel.y >= 0 && pixel.y < this.height) {
-        this.frameBuffer[Math.round(pixel.y)][Math.round(pixel.x)] = '#';
-      }
-    }
-  }
+  //     if (pixel.x >= 0 && pixel.x < this.width && pixel.y >= 0 && pixel.y < this.height) {
+  //       this.frameBuffer[Math.round(pixel.y)][Math.round(pixel.x)] = '#';
+  //     }
+  //   }
+  // }
 
   private drawFrameBuffer() {
-    const ascii = this.frameBuffer.map((row) => row.join('').replace(/\ /g, '&nbsp;')).join('<br />');
-    this.el.innerHTML = ascii;
+    const ascii = this.frameBuffer
+      .map((row) => {
+        return row
+          .map((pixel) => {
+            return pixel === ' '
+              ? this.isMonochrome
+                ? '&nbsp;'
+                : '<span class="__a3d_blank">&nbsp;</span>'
+              : this.isMonochrome
+              ? pixel.shade
+              : `<span class="__a3d_${pixel.index || 0}">${pixel.shade}</span>`;
+          })
+          .join('');
+      })
+      .join('<br />');
+    this.domElement.innerHTML = ascii;
   }
 
   private clearFrameBuffer() {

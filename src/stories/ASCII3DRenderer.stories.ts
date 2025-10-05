@@ -141,22 +141,22 @@ export const CameraControl = () => {
     button.onclick = () => {
       switch (name) {
         case 'up':
-          renderer.camera.eye.y -= 0.3;
+          renderer.camera.position.y -= 0.3;
           break;
         case 'down':
-          renderer.camera.eye.y += 0.3;
+          renderer.camera.position.y += 0.3;
           break;
         case 'left':
-          renderer.camera.eye.x += 0.3;
+          renderer.camera.position.x += 0.3;
           break;
         case 'right':
-          renderer.camera.eye.x -= 0.3;
+          renderer.camera.position.x -= 0.3;
           break;
         case 'zoomin':
-          renderer.camera.eye.z += 0.3;
+          renderer.camera.position.z += 0.3;
           break;
         case 'zoomout':
-          renderer.camera.eye.z -= 0.3;
+          renderer.camera.position.z -= 0.3;
           break;
       }
     };

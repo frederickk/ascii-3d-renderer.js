@@ -1,0 +1,33 @@
+import { Camera } from './camera';
+import { Object } from './object';
+import { Projection } from './projection';
+export declare class ASCII3DRenderer {
+    domElement: HTMLElement;
+    width: number;
+    height: number;
+    frameBuffer: any[][];
+    depthBuffer: number[][];
+    objects: Object[];
+    camera: Camera;
+    projection: Projection;
+    animationId: number;
+    isStop: boolean;
+    isMonochrome: boolean;
+    shades: string;
+    constructor(_el: HTMLElement, width: number, height: number);
+    placeObject(object: Object): void;
+    clearObjects(): void;
+    start(): void;
+    stop(): void;
+    run(): void;
+    render(): void;
+    private update;
+    private process;
+    private rasterize;
+    private calculateLight;
+    private calculateSurfaceNormal;
+    private isPointInTriangle;
+    private sign;
+    private drawFrameBuffer;
+    private clearFrameBuffer;
+}

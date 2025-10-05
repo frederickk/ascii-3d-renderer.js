@@ -1,0 +1,31 @@
+import { Vector3 } from './vector3';
+export declare class Matrix44 {
+    m00: number;
+    m01: number;
+    m02: number;
+    m03: number;
+    m10: number;
+    m11: number;
+    m12: number;
+    m13: number;
+    m20: number;
+    m21: number;
+    m22: number;
+    m23: number;
+    m30: number;
+    m31: number;
+    m32: number;
+    m33: number;
+    constructor(m00: number, m01: number, m02: number, m03: number, m10: number, m11: number, m12: number, m13: number, m20: number, m21: number, m22: number, m23: number, m30: number, m31: number, m32: number, m33: number);
+    static zero(): Matrix44;
+    static identity(): Matrix44;
+    add(matrix: Matrix44): Matrix44;
+    subtract(matrix: Matrix44): Matrix44;
+    multiply(matrix: Matrix44): Matrix44;
+    static scale(v: Vector3): Matrix44;
+    static translate(v: Vector3): Matrix44;
+    static rotateX(angle: number): Matrix44;
+    static rotateY(angle: number): Matrix44;
+    static rotateZ(angle: number): Matrix44;
+    setIdentity(): void;
+}
